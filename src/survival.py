@@ -60,3 +60,24 @@ def logrank(time, event, group):
     chi2 = (O1 - E1) ** 2 / V
     p = stats.chi2.sf(chi2, df=1)
     return float(chi2), float(p)
+
+
+def cox_ph(X, time, event):
+    """Fit Cox PH via Breslow partial-likelihood maximization."""
+    order = np.argsort(-time)  # descending so cumulative sum = risk set
+    X, time, event = X[order], time[order], event[order]
+
+    def neg_log_pl(beta):
+        eta = X @ beta
+        exp_eta = np.exp(eta)
+        risk_cumsum = np.cumsum(exp_eta)  # sum over risk set (time >= t_i)
+        ll = np.sum((eta - np.log(risk_cumsum))[event == 1])
+        return -ll
+
+    res = minimize(neg_log_pl, np.zeros(X.shape[1]), method="BFGS")
+    beta = res.x
+    # standard errors from the inverse Hessian
+    se = np.sqrt(np.diag(res.hess_inv))
+    z = beta / se
+    p = 2 * stats.norm.sf(np.abs(z))
+    return beta, se, z, p
