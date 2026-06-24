@@ -81,3 +81,36 @@ def cox_ph(X, time, event):
     z = beta / se
     p = 2 * stats.norm.sf(np.abs(z))
     return beta, se, z, p
+
+
+def main():
+    df = pd.read_csv(DATA)
+    time = df["duration"].to_numpy()
+    event = df["event"].to_numpy()
+
+    print(f"{len(df):,} subscriptions, {event.mean()*100:.1f}% churned\n")
+
+    # Kaplan-Meier per contract group + log-rank
+    group = (df["contract"] == "month_to_month").astype(int).to_numpy()
+    chi2, p = logrank(time, event, group)
+    print(f"Log-rank (month-to-month vs annual): chi2={chi2:.1f}, p={p:.2e}")
+
+    # Cox PH
+    feats = ["price_z", "tickets_z", "month_to_month"]
+    Xdf = pd.DataFrame({
+        "price_z": stats.zscore(df["monthly_price"]),
+        "tickets_z": stats.zscore(df["support_tickets"].astype(float)),
+        "month_to_month": group.astype(float),
+    })
+    beta, se, z, pv = cox_ph(Xdf.to_numpy(), time, event)
+    truth = json.loads((ROOT / "data" / "truth.json").read_text())
+
+    print("\nCox proportional-hazards model:")
+    print(f"{'covariate':<16} {'coef':>7} {'HR':>7} {'true HR':>8} {'p':>9}")
+    cox_out = {}
+    for f, b, s, pp in zip(feats, beta, se, pv):
+        hr = float(np.exp(b))
+        cox_out[f] = {"coef": round(float(b), 3), "hazard_ratio": round(hr, 3),
+                      "p_value": float(f"{pp:.2e}")}
+        print(f"{f:<16} {b:>7.3f} {hr:>7.3f} "
+              f"{truth['true_hazard_ratios'][f]:>8.3f} {pp:>9.2e}")
