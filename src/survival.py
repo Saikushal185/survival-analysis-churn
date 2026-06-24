@@ -40,3 +40,23 @@ def kaplan_meier(time, event):
         t_pts.append(t)
         surv.append(s)
     return np.array(t_pts), np.array(surv)
+
+
+def logrank(time, event, group):
+    """Two-group log-rank test statistic and p-value."""
+    times = np.unique(time[event == 1])
+    O1 = E1 = V = 0.0
+    g1 = group == 1
+    for t in times:
+        at_risk = time >= t
+        n = at_risk.sum()
+        n1 = (at_risk & g1).sum()
+        d = ((time == t) & (event == 1)).sum()
+        d1 = ((time == t) & (event == 1) & g1).sum()
+        O1 += d1
+        E1 += d * n1 / n
+        if n > 1:
+            V += d * (n1 / n) * (1 - n1 / n) * (n - d) / (n - 1)
+    chi2 = (O1 - E1) ** 2 / V
+    p = stats.chi2.sf(chi2, df=1)
+    return float(chi2), float(p)
