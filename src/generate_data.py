@@ -39,3 +39,22 @@ def main():
 
     duration = np.minimum(true_time, HORIZON)
     event = (true_time <= HORIZON).astype(int)
+
+    df = pd.DataFrame({
+        "duration": duration.round(3),
+        "event": event,
+        "monthly_price": price.round(2),
+        "support_tickets": tickets,
+        "contract": np.where(month_to_month == 1, "month_to_month", "annual"),
+    })
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(OUT, index=False)
+    TRUTH.write_text(json.dumps(
+        {"true_hazard_ratios": {k: round(np.exp(v), 3) for k, v in BETA.items()}},
+        indent=2))
+    print(f"Wrote {len(df):,} subscriptions to {OUT}  "
+          f"({event.mean()*100:.1f}% churned, {(1-event).mean()*100:.1f}% censored)")
+
+
+if __name__ == "__main__":
+    main()
