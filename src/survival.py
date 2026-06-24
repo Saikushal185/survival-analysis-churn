@@ -25,3 +25,18 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "subscriptions.csv"
 REPORTS = ROOT / "reports"
 
+
+def kaplan_meier(time, event):
+    order = np.argsort(time)
+    time, event = time[order], event[order]
+    uniq = np.unique(time[event == 1])
+    surv, t_pts = [], []
+    s = 1.0
+    n = len(time)
+    for t in uniq:
+        at_risk = (time >= t).sum()
+        d = ((time == t) & (event == 1)).sum()
+        s *= (1 - d / at_risk)
+        t_pts.append(t)
+        surv.append(s)
+    return np.array(t_pts), np.array(surv)
