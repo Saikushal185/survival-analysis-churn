@@ -114,3 +114,23 @@ def main():
                       "p_value": float(f"{pp:.2e}")}
         print(f"{f:<16} {b:>7.3f} {hr:>7.3f} "
               f"{truth['true_hazard_ratios'][f]:>8.3f} {pp:>9.2e}")
+
+    REPORTS.mkdir(exist_ok=True)
+    (REPORTS / "metrics.json").write_text(json.dumps(
+        {"logrank": {"chi2": round(chi2, 2), "p_value": float(f"{p:.2e}")},
+         "cox": cox_out, "true_hazard_ratios": truth["true_hazard_ratios"]},
+        indent=2))
+
+    plt.figure(figsize=(8, 5))
+    for g, name in [(1, "month-to-month"), (0, "annual")]:
+        t, s = kaplan_meier(time[group == g], event[group == g])
+        plt.step(np.r_[0, t], np.r_[1, s], where="post", label=name)
+    plt.xlabel("months"); plt.ylabel("survival probability S(t)")
+    plt.title(f"Kaplan-Meier survival by contract (log-rank p={p:.1e})")
+    plt.legend(); plt.ylim(0, 1); plt.tight_layout()
+    plt.savefig(REPORTS / "survival_curves.png", dpi=110)
+    print(f"\nWrote {REPORTS/'metrics.json'} and {REPORTS/'survival_curves.png'}")
+
+
+if __name__ == "__main__":
+    main()
