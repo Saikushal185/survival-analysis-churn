@@ -59,3 +59,11 @@ survival-analysis-churn/
 └── license.md
 ```
 
+## Run it
+```bash
+./run.sh        # or see torun.txt
+```
+
+**Production swap**: use `lifelines` or `scikit-survival` for tied-event
+handling and diagnostics, add time-varying covariates, and score individual
+customers' predicted survival for proactive retention.
