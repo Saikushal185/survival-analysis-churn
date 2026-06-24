@@ -36,3 +36,26 @@ deviation of price or support tickets also sharply raises the hazard — and the
 recovered hazard ratios match the values baked into the generator.
 `reports/survival_curves.png` shows the Kaplan-Meier curves diverging.
 
+## Methods
+
+| Method | Where | Idea |
+|---|---|---|
+| Kaplan-Meier | `src/survival.py` | non-parametric S(t) with censoring |
+| Log-rank test | `src/survival.py` | chi-square test between two curves |
+| Cox PH | `src/survival.py` | Breslow partial-likelihood hazard model |
+
+## Project structure
+```
+survival-analysis-churn/
+├── data/
+│   ├── subscriptions.csv   # generated duration, event, covariates
+│   └── truth.json          # true hazard ratios
+├── src/
+│   ├── generate_data.py    # proportional-hazards survival times + censoring
+│   └── survival.py         # KM + log-rank + Cox PH, hazard ratios, plot
+├── reports/                # metrics.json, survival_curves.png
+├── requirements.txt
+├── torun.txt
+└── license.md
+```
+
