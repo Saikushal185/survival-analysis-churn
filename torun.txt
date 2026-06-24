@@ -1,0 +1,17 @@
+HOW TO RUN — Survival Analysis (Subscription Churn)
+===================================================
+
+1. Install dependencies:
+       pip install -r requirements.txt
+
+2. Generate the synthetic subscription survival data (with censoring):
+       python3 src/generate_data.py
+
+3. Run Kaplan-Meier, the log-rank test, and the Cox PH model:
+       python3 src/survival.py
+
+Outputs:
+   reports/metrics.json         — log-rank test + Cox hazard ratios vs truth
+   reports/survival_curves.png  — Kaplan-Meier curves by contract type
+
+Or just run everything:  ./run.sh
