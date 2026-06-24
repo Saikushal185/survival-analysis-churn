@@ -16,3 +16,23 @@ coefficients against the known data-generating hazard ratios.
   yielding interpretable **hazard ratios** with standard errors and p-values.
 - **Ground-truth recovery** — the fitted hazard ratios land on the true ones.
 
+## Demo
+
+```text
+$ python3 src/survival.py
+3,000 subscriptions, 68.4% churned
+
+Log-rank (month-to-month vs annual): chi2=314.1, p=2.81e-70
+
+Cox proportional-hazards model:
+covariate           coef      HR  true HR         p
+price_z            0.600   1.821    1.822  0.00e+00
+tickets_z          0.756   2.129    2.226  0.00e+00
+month_to_month     1.072   2.922    3.004  0.00e+00
+```
+
+Month-to-month customers churn ~2.9× faster than annual ones; each standard
+deviation of price or support tickets also sharply raises the hazard — and the
+recovered hazard ratios match the values baked into the generator.
+`reports/survival_curves.png` shows the Kaplan-Meier curves diverging.
+
